@@ -248,9 +248,25 @@ bash -n /home/seu_user/wild_letsenc/check-and-sync-certs.sh
 
 ---
 
-## 6. Testes e Validação
+## 6. Configuração do Froxlor para Wildcard e SSL
 
-### 6.1 Teste de Simulação (`--dry-run`)
+Para que o Froxlor aceite e aplique corretamente o certificado *wildcard* e os subdomínios associados sem conflitos com a gestão interna de certificados do painel, o domínio deve ser configurado com os seguintes parâmetros:
+
+1. **Selecionar `Wildcard` em `ServerAlias value for the domain`:** Garante que o *virtual host* fica preparado para responder ao *wildcard* (`*.dominio`).
+2. **Ativar `Enable usage of SSL`:** Habilita a secção HTTPS e a utilização de certificados SSL/TLS no domínio.
+3. **Selecionar `SSL IP address(es)`:** Define o(s) endereço(s) IP SSL onde o *virtual host* seguro será escutado.
+4. **Manter `Use Let's Encrypt` desativado:** Evita que o Froxlor tente gerir ou sobrescrever o certificado por conta própria, deixando a emissão/renovação via Cloudflare DNS-01 e a sincronização (`Certificates.add` / `Certificates.update` + `froxlor:cron --run-task=1`) totalmente a cargo do *script*.
+
+### Verificação no Froxlor
+
+* Confirme no painel do Froxlor que o domínio tem **SSL ativo**, o **IP SSL** selecionado, o **ServerAlias** definido como **Wildcard** e a opção **Use Let's Encrypt** **desmarcada/desativada**.
+* Após correr o *script* e o `froxlor:cron --run-task=1`, confirme que o ficheiro `/etc/ssl/froxlor-custom/<dominio>.crt` foi gerado/atualizado e que `apachectl configtest` devolve `Syntax OK`.
+
+---
+
+## 7. Testes e Validação
+
+### 7.1 Teste de Simulação (`--dry-run`)
 Antes de emitir certificados reais, valide a autenticação da Cloudflare e a criação/remoção do registo `_acme-challenge`:
 
 ```bash
@@ -266,7 +282,7 @@ certbot certonly \
 ```
 > **Resultado esperado:** `The dry run was successful.`
 
-### 6.2 Execução Manual do Script
+### 7.2 Execução Manual do Script
 Corra o *script* diretamente para emitir/verificar o certificado e sincronizar com o Froxlor:
 
 ```bash
@@ -274,7 +290,7 @@ Corra o *script* diretamente para emitir/verificar o certificado e sincronizar c
 cat /home/seu_user/wild_letsenc/ssl-sync.log
 ```
 
-### 6.3 Verificar o Certificado Gerado pelo Froxlor e o Apache
+### 7.3 Verificar o Certificado Gerado pelo Froxlor e o Apache
 ```bash
 openssl x509 -in /etc/ssl/froxlor-custom/seudominio.com.crt -noout -dates -subject
 apachectl configtest
@@ -282,7 +298,7 @@ apachectl configtest
 
 ---
 
-## 7. Agendamento no `cron`
+## 8. Agendamento no `cron`
 
 Configure o `crontab` do utilizador `root` para correr o *script* de hora em hora (por exemplo, ao minuto `15`):
 
