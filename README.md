@@ -78,7 +78,7 @@ Crie o ficheiro `/home/seu_user/wild_letsenc/ssl-domains.json` com os parâmetro
 cat << 'EOF' > /home/seu_user/wild_letsenc/ssl-domains.json
 {
   "froxlor_cli": "/var/www/html/froxlor/bin/froxlor-cli",
-  "api_user": "systemapps",
+  "api_user": "seu_user",
   "renew_after_days": 60,
   "cloudflare_credentials": "/home/seu_user/wild_letsenc/cloudflare.ini",
   "domains": [
