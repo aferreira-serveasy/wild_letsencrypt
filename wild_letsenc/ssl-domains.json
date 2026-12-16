@@ -1,0 +1,13 @@
+{
+  "froxlor_cli": "/var/www/html/froxlor/bin/froxlor-cli",
+  "api_user": "froxlor_user",
+  "renew_after_days": 60,
+  "cloudflare_credentials": "/home/seu_user/cloudflare.ini",
+  "domains": [
+    {
+      "domain": "seudominio.com",
+      "include_apex": true,
+      "dns_provider": "cloudflare"
+    }
+  ]
+}
